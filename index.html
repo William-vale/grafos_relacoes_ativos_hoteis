@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grafos: hotel e ativos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="hd"><b>Grafos de relações</b>
+<nav><button data-t="hotel" onclick="tab('hotel')">Hotel</button><button data-t="ativos" onclick="tab('ativos')">Ativos</button></nav></div></header>
+<div class="wrap">
+<section class="pane" id="hotel">
+<div class="grid">
+<div class="card stage"><div id="hsvg"></div><div class="chips" id="hchips"></div></div>
+<div>
+<div class="card"><h3>Cenários</h3><div class="row" id="pr"></div>
+<div class="row"><button class="b" onclick="randomH()">Aleatório</button><span>Tamanho <select id="nsel" onchange="resize(+this.value)"></select></span></div>
+<div class="sc" id="mx"></div></div>
+<div class="card">
+<div class="player"><button class="ic" title="Início" onclick="stop();go(0)">⏮</button><button class="ic" title="Voltar" onclick="stop();go(step-1)">‹</button><button class="ic pri" id="play" onclick="togglePlay()">▶</button><button class="ic" title="Avançar" onclick="stop();go(step+1)">›</button><button class="ic" title="Fim" onclick="stop();go(ev.length)">⏭</button></div>
+<div class="scr"><input type="range" id="scr" min="0" max="0" value="0" oninput="stop();go(+this.value)"><span id="cnt"></span></div>
+<div class="row"><select id="spd" onchange="spdChange()"><option value="2500">Lenta</option><option value="1500" selected>Normal</option><option value="600">Rápida</option></select><button class="b" onclick="doHall()">Verificar Hall</button></div>
+<div class="msg" id="hmsg"></div>
+</div>
+<div class="card"><div class="code" id="pc"></div><ul id="log"></ul></div>
+</div>
+</div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Bateria de testes</h2><button class="b" onclick="battery()">Rodar de novo</button></div>
+<div class="sc" id="tests"></div></div>
+</section>
+
+<section class="pane" id="ativos" hidden>
+<div class="grid">
+<div class="card stage"><div id="asvg"></div></div>
+<div>
+<div class="card">
+<div class="row">
+<button class="b" data-d="slide" onclick="setData('slide')">Slide · 8 ativos</button>
+<button class="b" data-d="amp" onclick="setData('amp')">Ampliado · 16 ativos</button>
+<button class="b" data-d="rnd" onclick="setData('rnd')">Aleatório</button>
+</div>
+<div class="row" style="justify-content:space-between"><b>Limiar τ</b><span class="big" id="tv"></span></div>
+<input type="range" id="ts" min="0" max="1" step="0.05" value="0.4" oninput="setT(+this.value)">
+<div class="row"><button class="b on" onclick="sweep()">Varrer τ de 0 a 1</button></div>
+<div class="chips" id="achips"></div>
+</div>
+<div class="card"><h3>Arestas (azul) e componentes (vermelho)</h3><div id="chart"></div><div class="chips" id="mono"></div></div>
+<div class="card"><h3>Comparar dois ativos</h3><div id="pair">Clique em dois ativos no grafo.</div></div>
+</div>
+</div>
+<div class="grid">
+<div class="card"><h3>Teste por limiar (clique para aplicar)</h3><div class="sc" id="att"></div></div>
+<div class="card"><h3>Matriz de correlação</h3><div id="hm"></div></div>
+</div>
+</section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
