@@ -23,12 +23,12 @@
   <div class="section-intro">
     <p class="eyebrow">Estudo de caso A</p>
     <h1>Preferências e atribuições no hotel</h1>
-    <p>O vértice C representa um casal; Q representa um quarto. Uma aresta indica que o quarto é aceitável para o casal. Cada casal precisa receber um quarto diferente.</p>
+    <p>Casais (C) escolhem quartos (Q). Cada quarto só pode atender um casal.</p>
   </div>
   <div class="grid">
     <div>
       <div class="card stage"><div id="hsvg"></div><div class="chips" id="hchips"></div></div>
-      <div class="card"><h3>Matriz de preferências</h3><p class="hint">Clique em uma célula para adicionar ou remover a preferência correspondente.</p><div class="sc" id="mx"></div></div>
+      <div class="card"><h3>Matriz de preferências</h3><p class="hint">Clique para alterar uma preferência.</p><div class="sc" id="mx"></div></div>
     </div>
     <div>
       <div class="card">
@@ -56,23 +56,21 @@
   </div>
   <div class="card">
     <div class="row spread"><h2>Bateria de experimentos do Hotel</h2><button class="b" onclick="renderBattery()">Rodar bateria novamente</button></div>
-    <p class="hint">Inclui um caso viável, um caso em que todos têm opção mas não há atribuição e o par de instâncias em que retirar C1–Q2 altera a viabilidade.</p>
+    <p class="hint">Casos: atribuição possível, gargalo de quartos e remoção de preferência.</p>
     <div class="sc" id="tests"></div>
   </div>
-  <div class="card">
-    <h2>Correção e custo da busca</h2>
-    <p><b>Invariante:</b> antes de entrar em rec(i), os primeiros i casais já receberam quartos distintos e cada escolha respeitou uma aresta de preferência. A recursão só avança quando encontra um quarto livre; ao retornar de um ramo sem solução, libera o quarto e tenta a próxima opção.</p>
-    <p><b>Correção:</b> se o algoritmo retorna sucesso, o invariante garante uma atribuição válida para todos os casais. Se existe uma atribuição completa, em cada nível a busca examina todas as opções aceitáveis ainda livres; portanto, seguirá também o ramo correspondente a essa atribuição e o encontrará. Se todos os ramos falham, nenhuma atribuição completa existe.</p>
-    <p><b>Custo:</b> no pior caso, a busca examina uma quantidade fatorial de combinações, limitada por O(n!) para n casais e n quartos. A pilha da recursão usa O(n) espaço; o histórico guardado para animação pode crescer até O(n!). O limite n ≤ 7 torna a demonstração pequena e controlável, mas esse procedimento não é adequado a instâncias arbitrariamente grandes.</p>
-    <p><b>Por que a bipartição não basta?</b> Todo grafo Hotel deste modelo é bipartido por construção (casais de um lado, quartos do outro). Ainda assim, dois casais podem aceitar somente o mesmo quarto. A condição relevante para atribuição é a de Hall, não apenas a bipartição.</p>
-  </div>
+  <details class="card compact-explain">
+    <summary>Por que a busca funciona? E qual é seu custo?</summary>
+    <p>Só avança com quarto livre e desfaz escolhas quando falha. Testa todas as possibilidades; por isso, não deixa passar uma solução.</p>
+    <p><b>Custo:</b> O(n!) no pior caso; pilha O(n). O limite é 7×7. Bipartição separa C e Q; Hall testa se há quartos distintos suficientes.</p>
+  </details>
 </section>
 
 <section class="pane" id="ativos" hidden>
   <div class="section-intro">
     <p class="eyebrow">Estudo de caso B</p>
     <h1>Correlação e variação do limiar</h1>
-    <p>O grafo é simples e não direcionado. Cada vértice é um ativo; há uma aresta entre i e j quando a correlação amostral dos retornos satisfaz ρ(i,j) ≥ τ, com 0 ≤ τ ≤ 1.</p>
+    <p>Dois ativos são ligados quando a correlação amostral ρ é maior ou igual a τ.</p>
   </div>
   <div class="grid">
     <div>
@@ -89,7 +87,7 @@
         <input type="range" id="ts" min="0" max="1" step="0.05" value="0.4">
         <div class="row"><button class="b on" id="sweep" onclick="sweep()">Varrer τ de 0 a 1</button></div>
       </div>
-      <div class="card"><h3>Variação da estrutura</h3><p class="hint">Linha azul: quantidade de arestas. Linha vermelha: quantidade de componentes. A linha vertical marca o τ atual.</p><div id="chart"></div><div class="chips" id="mono"></div></div>
+      <div class="card"><h3>Variação da estrutura</h3><p class="hint">Arestas, componentes e limiar atual.</p><div id="chart"></div><div class="chips" id="mono"></div></div>
       <div class="card"><h3>Comparar dois ativos</h3><div id="pair">Clique em dois ativos no grafo.</div></div>
     </div>
   </div>
@@ -99,31 +97,24 @@
   </div>
   <div class="card">
     <h2>Pequenos grafos de teste verificáveis manualmente</h2>
-    <p class="hint">Os dois exemplos abaixo também são analisados pela mesma função BFS usada nos módulos Hotel e Ativos.</p>
+    <p class="hint">P₄ e triângulo: exemplos conferidos pelo BFS comum.</p>
     <div id="manualTests" class="manual-tests"></div>
   </div>
-  <div class="card">
-    <h2>O que acontece quando τ aumenta?</h2>
-    <p>Para τ₂ &gt; τ₁, toda aresta que existe em τ₂ também existia em τ₁. Assim, o grafo de τ₂ é um subgrafo do grafo de τ₁, obtido pela remoção de arestas. Remover arestas pode manter uma componente conexa ou dividi-la; não pode unir componentes distintas. Portanto, <b>o número de componentes conexas não pode diminuir</b> quando τ aumenta: ele só pode permanecer igual ou aumentar.</p>
-    <p>A quantidade de arestas também só pode permanecer igual ou diminuir. O grafo pode deixar de conter ciclos ímpares e tornar-se bipartido à medida que arestas são removidas. Os resultados são recalculados nos limiares 0,20, 0,40 e 0,80, mantendo os retornos e a matriz de correlação fixos.</p>
-  </div>
-  <div class="card">
-    <h2>Limites da interpretação financeira</h2>
-    <p>A aresta representa uma correlação amostral direta acima do limiar escolhido. A ausência de aresta significa apenas que a correlação estimada do par ficou abaixo de τ; <b>não significa independência estatística</b>. Componentes desconectadas não garantem retorno, não significam menor risco e não são recomendação de investimento. O resultado depende da amostra e do parâmetro τ.</p>
-  </div>
+  <details class="card compact-explain">
+    <summary>Como interpretar o grafo financeiro?</summary>
+    <p>Sem aresta não prova independência. Componentes separadas não garantem retorno nem menor risco.</p>
+    <p>Ao aumentar τ, arestas só são removidas. Componentes podem se dividir, nunca se unir; por isso, sua quantidade não diminui.</p>
+  </details>
 </section>
 
 <section class="pane" id="discussao" hidden>
   <div class="section-intro">
     <p class="eyebrow">Questões do enunciado</p>
     <h1>Discussão e respostas</h1>
-    <p>Respostas às perguntas de discussão do Trabalho 1. Abra cada questão para revisar o argumento e relacioná-lo aos experimentos do site.</p>
+    <p>Quatro perguntas, quatro exemplos visuais. Os grafos mostram por que cada resposta está correta.</p>
   </div>
-  <div class="card discussion" id="discussionAnswers"></div>
-  <div class="card">
-    <h2>Escopo respeitado</h2>
-    <p>O projeto implementa BFS para componentes conexas e bipartição, reconstrói ciclo ímpar quando necessário, utiliza busca exaustiva com retrocesso no Hotel até 7 casais/quartos e compara grafos de correlação em pelo menos três limiares. Não implementa Método Húngaro, emparelhamento máximo geral, otimização de carteira, recomendação de ativos, pontes ou articulações, pois esses itens não são exigidos.</p>
-  </div>
+  <div class="discussion-grid" id="discussionAnswers"></div>
+  <p class="hint discussion-footnote">BFS · bipartição · ciclo ímpar · Hall · correlação por limiar.</p>
 </section>
 </div>
 <script src="script.js"></script>

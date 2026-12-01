@@ -591,12 +591,95 @@ assetGraph.addEventListener('mouseover', e => {
 assetGraph.addEventListener('mouseleave', () => { hovered = -1; paintAssets(); });
 assetGraph.addEventListener('click', e => { const group = e.target.closest('.an'); if (group) selectAsset(Number(group.dataset.k)); });
 
-/* ---------------- DISCUSSÃO: respostas exigidas pelo enunciado ---------------- */
-$('#discussionAnswers').innerHTML =
-  '<details open><summary>1. Qual é a diferença entre um grafo ser bipartido e existir uma atribuição para todos os casais?</summary><p>Bipartição é uma propriedade estrutural: os vértices podem ser separados em C (casais) e Q (quartos), sem arestas dentro de cada conjunto. Isso vale para qualquer instância do Hotel construída pelo modelo, mesmo quando a atribuição é impossível. Atribuição completa exige escolher uma aresta para cada casal sem repetir quartos. Portanto, bipartição não garante atribuição.</p></details>' +
-  '<details><summary>2. Quais condições são necessárias, mas não suficientes?</summary><p>Uma condição necessária simples é cada casal possuir ao menos uma opção. Ela não é suficiente: se C₁ e C₂ só aceitam Q₁, ambos têm opção, mas não podem receber quartos distintos. A condição de Hall verifica todos os subconjuntos S de casais: |N(S)| ≥ |S|. Para grafos bipartidos, essa condição é necessária e suficiente para existir uma atribuição completa; neste trabalho ela é conferida por enumeração, pois n ≤ 7.</p></details>' +
-  '<details><summary>3. Por que não estar na mesma componente do grafo de correlação não significa independência, retorno garantido ou menor risco?</summary><p>A aresta representa apenas correlação amostral direta ρ ≥ τ. Sem aresta, a correlação estimada do par está abaixo de τ; ela não precisa ser zero. A estrutura depende da amostra e do limiar, não prevê retornos futuros e não mede, sozinha, risco total de uma carteira. Componentes diferentes também não provam independência estatística.</p></details>' +
-  '<details><summary>4. Por que aumentar τ não pode diminuir o número de componentes conexas?</summary><p>Se τ₂ &gt; τ₁, toda aresta que satisfaz ρ ≥ τ₂ também satisfaz ρ ≥ τ₁. Logo, o grafo de τ₂ é obtido removendo arestas do grafo de τ₁. Remover arestas pode manter uma componente ou separá-la em várias; não pode unir componentes que já estavam separadas. Assim, o número de componentes só pode permanecer igual ou aumentar.</p></details>';
+/* ---------------- DISCUSSÃO: respostas visuais e concisas ---------------- */
+function drawAnswerGraph(nodes, edges, positions, options = {}) {
+  const width = options.width || 380;
+  const height = options.height || 180;
+  let svg = '<svg class="answer-graph" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + (options.aria || 'Grafo explicativo') + '">';
+  if (options.leftTitle) svg += '<text class="answer-partition" x="60" y="17" text-anchor="middle">' + options.leftTitle + '</text>';
+  if (options.rightTitle) svg += '<text class="answer-partition" x="' + (width - 60) + '" y="17" text-anchor="middle">' + options.rightTitle + '</text>';
+  edges.forEach(edge => {
+    const [u, v, kind = 'normal', label = ''] = edge;
+    const a = positions[u], b = positions[v];
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - 7;
+    svg += '<line class="answer-edge ' + kind + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" />';
+    if (label) svg += '<text class="answer-edge-label" x="' + mx + '" y="' + my + '" text-anchor="middle">' + label + '</text>';
+  });
+  nodes.forEach((node, i) => {
+    const [x, y] = positions[i];
+    svg += '<circle class="answer-node ' + (node.side || '') + '" cx="' + x + '" cy="' + y + '" r="17" />';
+    svg += '<text class="answer-node-label" x="' + x + '" y="' + (y + 4) + '" text-anchor="middle">' + node.label + '</text>';
+  });
+  return svg + '</svg>';
+}
+
+function renderDiscussionAnswers() {
+  const bipartiteNodes = [
+    { label: 'C1', side: 'casal' }, { label: 'C2', side: 'casal' }, { label: 'C3', side: 'casal' },
+    { label: 'Q1', side: 'quarto' }, { label: 'Q2', side: 'quarto' }, { label: 'Q3', side: 'quarto' }
+  ];
+  const bipartitePositions = [[58, 42], [58, 92], [58, 142], [322, 42], [322, 92], [322, 142]];
+  const blockedEdges = [[0, 3, 'problem'], [1, 3, 'problem'], [2, 4], [2, 5]];
+  const failedGraph = drawAnswerGraph(bipartiteNodes, blockedEdges, bipartitePositions, {
+    aria: 'Grafo bipartido: C1 e C2 só se ligam ao quarto Q1', leftTitle: 'Casais', rightTitle: 'Quartos', width: 380
+  });
+
+  const possibleEdges = [[0, 3], [0, 4, 'match'], [1, 3, 'match'], [2, 5, 'match']];
+  const possibleGraph = drawAnswerGraph(bipartiteNodes, possibleEdges, bipartitePositions, {
+    aria: 'Atribuição possível: C1 recebe Q2, C2 recebe Q1 e C3 recebe Q3', leftTitle: 'Casais', rightTitle: 'Quartos', width: 380
+  });
+
+  const dependentGraph = drawAnswerGraph(
+    [{ label: 'X', side: 'asset' }, { label: 'Y', side: 'asset' }],
+    [], [[100, 86], [280, 86]],
+    { aria: 'Dois vértices sem aresta, mas com dependência matemática', width: 380, height: 160 }
+  );
+
+  const thresholdNodes = [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }];
+  const thresholdPositions = [[36, 78], [142, 78], [248, 78], [354, 78]];
+  const lowThreshold = drawAnswerGraph(thresholdNodes,
+    [[0, 1, 'match', '0,90'], [1, 2, 'normal', '0,50'], [2, 3, 'match', '0,90']],
+    thresholdPositions, { aria: 'Com tau 0,40, grafo conectado com três arestas', width: 390, height: 145 });
+  const highThreshold = drawAnswerGraph(thresholdNodes,
+    [[0, 1, 'match', '0,90'], [2, 3, 'match', '0,90']],
+    thresholdPositions, { aria: 'Com tau 0,80, grafo dividido em duas componentes', width: 390, height: 145 });
+
+  $('#discussionAnswers').innerHTML =
+    '<article class="answer-card">' +
+      '<div class="answer-heading"><span class="answer-number">1</span><div><h2>Bipartição é diferente de atribuição?</h2><p><b>Sim.</b> Bipartição separa casais e quartos. Atribuição exige um quarto distinto para cada casal.</p></div></div>' +
+      '<div class="answer-visual">' + failedGraph +
+        '<div class="chips"><span class="chip ok">Bipartido: sim</span><span class="chip no">Atribuição: não</span></div>' +
+      '</div>' +
+      '<p class="answer-conclusion">C1 e C2 disputam Q1. O grafo continua bipartido, mas não existe atribuição completa: |N({C1,C2})| = 1 &lt; 2.</p>' +
+    '</article>' +
+
+    '<article class="answer-card">' +
+      '<div class="answer-heading"><span class="answer-number">2</span><div><h2>O que é necessário, mas não suficiente?</h2><p>Todo casal ter ao menos uma opção é necessário — mas não basta.</p></div></div>' +
+      '<div class="answer-pair">' +
+        '<div class="answer-example"><b>Falha</b>' + failedGraph + '<p class="bad"><b>|N({C1,C2})| = 1 &lt; 2</b><br>Todos têm opção; falta quarto distinto.</p></div>' +
+        '<div class="answer-example"><b>Atribuição possível</b>' + possibleGraph + '<p class="good"><b>C1→Q2 · C2→Q1 · C3→Q3</b><br>Hall é satisfeito: |N(S)| ≥ |S| para todo S.</p></div>' +
+      '</div>' +
+      '<p class="answer-conclusion">A condição de Hall é necessária e suficiente para atender todos os casais neste grafo bipartido.</p>' +
+    '</article>' +
+
+    '<article class="answer-card">' +
+      '<div class="answer-heading"><span class="answer-number">3</span><div><h2>Sem aresta significa independência ou menor risco?</h2><p><b>Não.</b> O grafo mostra apenas correlações lineares amostrais acima de τ.</p></div></div>' +
+      '<div class="answer-layout">' +
+        '<div class="answer-visual">' + dependentGraph + '<div class="chips"><span class="chip">τ = 0,10</span><span class="chip no">Sem aresta</span></div></div>' +
+        '<div class="answer-note"><b>Contraexemplo matemático</b><p>X ∈ {−1, 0, 1} e Y = X². A correlação é zero, mas Y é determinada por X.</p><p>Logo, desconexão não prova independência, não prevê retorno nem mede o risco total.</p></div>' +
+      '</div>' +
+    '</article>' +
+
+    '<article class="answer-card">' +
+      '<div class="answer-heading"><span class="answer-number">4</span><div><h2>Aumentar τ pode diminuir componentes?</h2><p><b>Não.</b> Aumentar τ remove arestas; remover arestas pode separar, nunca unir componentes.</p></div></div>' +
+      '<div class="answer-pair threshold-pair">' +
+        '<div class="answer-example"><b>τ = 0,40</b>' + lowThreshold + '<p>3 arestas · <b>1 componente</b></p></div>' +
+        '<div class="answer-example"><b>τ = 0,80</b>' + highThreshold + '<p>2 arestas · <b>2 componentes</b></p></div>' +
+      '</div>' +
+      '<p class="answer-conclusion">Os valores das correlações são fixos. Só muda o limiar; o grafo se divide quando a aresta B–C (ρ = 0,50) é removida.</p>' +
+    '</article>';
+}
+renderDiscussionAnswers();
 
 /* ---------------- Inicialização ---------------- */
 $('#ts').addEventListener('input', e => setThreshold(e.target.value));
